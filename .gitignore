@@ -1,0 +1,71 @@
+# Python-related files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyproj
+*.sublime-project
+*.sublime-workspace
+*.egg-info/
+*.eggs/
+*.manifest
+*.spec
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Environment variables
+.env
+*.env
+
+# IDE settings
+.idea/
+.vscode/
+
+# Node.js-related files
+node_modules/
+.npm/
+*.log
+*.tsbuildinfo
+
+# Build artifacts
+*.build/
+*.dist/
+*.egg/
+*.whl
+*.manifest
+*.spec
+
+# Output directories
+output/
+.next/
+
+# Legacy files
+legacy/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+*.log.*
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.orig
+*.rej
+*.patch
+*.un~
+*.~
+
+# Other
+*.sqlite3
+*.lock

@@ -1,0 +1,113 @@
+test_case_id,requirement_source,requirement_section,requirement_description,test_case_title,test_scenario,test_steps,expected_result,test_data_from_csv,csv_file_reference,priority,test_type,automation_candidate,estimated_effort_hours,test_status,assigned_tester,notes
+TC001,Patient Care,Patient Registration,System must capture essential demographic information including full name DOB gender address phone email emergency contacts,Patient Registration - Complete Demographics,Verify system captures all required demographic fields during new patient registration,"1. Navigate to patient registration screen
+2. Enter data for new patient: First Name=Sarah Last Name=Wilson
+3. Enter DOB=1990-03-15 Gender=Female
+4. Enter address=456 New Street Springfield IL 62703
+5. Enter phone=555-2001 email=sarah.wilson@email.com
+6. Enter emergency contact=Tom Wilson phone=555-2002 relationship=Spouse
+7. Submit registration form","System successfully saves all demographic information
+Patient assigned ID HMS016
+All required fields validated
+Confirmation message displayed","Patient: Sarah Wilson, DOB: 1990-03-15, Address: 456 New Street Springfield IL 62703, Phone: 555-2001, Emergency: Tom Wilson 555-2002",patients_test_data.csv - New record pattern,High,Functional,Yes,4,Not Started,QA_Tester_01,Uses similar data structure as existing patient records
+TC002,Patient Care,Insurance Verification,System shall integrate with major insurance clearinghouses to verify coverage copayment amounts deductible information,Real-time Insurance Eligibility Verification,Test real-time insurance eligibility checking for scheduled appointment,"1. Select patient HMS002 (Maria Garcia)
+2. Navigate to insurance verification for United Healthcare policy UH98765432
+3. Click verify eligibility button for appointment APT002
+4. Wait for clearinghouse response
+5. Review returned eligibility information
+6. Verify copay amount matches expected $0.00 for annual physical
+7. Check coverage status and benefits","Eligibility verification completes within 30 seconds
+Coverage status shows Active
+Copay amount $0.00 for preventive care
+Benefits summary shows annual physical covered","Patient HMS002: Maria Garcia, Insurance: United Healthcare UH98765432, Appointment: APT002 Annual Physical",patients_test_data.csv + appointments_test_data.csv,High,Integration,No,6,In Progress,QA_Tester_02,Uses Maria Garcia's actual insurance data from CSV
+TC003,Financial Operations,Claims Management,Electronic claims submission shall support HIPAA-compliant EDI transactions with major clearinghouses,Electronic Claims Submission,Verify successful electronic claim submission to clearinghouse,"1. Access completed appointment APT020 (HMS002 - Walk-in visit)
+2. Navigate to claims generation for $125.00 sore throat visit
+3. Verify patient Maria Garcia insurance United Healthcare
+4. Review claim with copay $50.00 and estimated charges $125.00
+5. Submit electronic claim to clearinghouse
+6. Monitor claim status tracking
+7. Verify EDI format compliance","Claim successfully transmitted for $125.00
+Claim ID assigned and tracked
+Patient copay $50.00 processed correctly
+EDI format validates as HIPAA-compliant
+Claim status updates show submitted","Appointment APT020: HMS002 Maria Garcia, Walk-in visit, Charges: $125.00, Copay: $50.00, Insurance: United Healthcare",appointments_test_data.csv,Critical,Integration,No,8,Not Started,QA_Tester_03,Uses completed walk-in visit from CSV data
+TC004,Patient Care,Medication Management,System must maintain comprehensive medication histories including current medications dosages frequencies prescribing providers,Medication History Management,Test comprehensive medication history tracking and display,"1. Access patient HMS001 (John Smith) medication tab
+2. Verify existing medications: Lisinopril 10mg and Metformin 500mg
+3. Add new medication: Aspirin 81mg daily
+4. Enter prescribing provider: Dr. Sarah Johnson
+5. Set frequency as once daily with breakfast
+6. Save medication to patient record
+7. Verify all three medications display in history","Current medications show: Lisinopril 10mg, Metformin 500mg, Aspirin 81mg
+Prescribing provider Dr. Sarah Johnson linked
+Medication history displays chronologically
+Search function works across all medications","Patient HMS001: John Smith, Current meds: Lisinopril 10mg; Metformin 500mg, PCP: Dr. Sarah Johnson",patients_test_data.csv,Medium,Functional,Yes,3,Completed,QA_Tester_01,Uses John Smith's existing medication data from CSV
+TC005,Operations,Appointment Scheduling,Multi-location appointment scheduling shall accommodate complex scheduling scenarios across various departments providers and facilities,Multi-Location Provider Scheduling,Test appointment scheduling across different locations and providers,"1. Access appointment scheduling for patient HMS004 (Lisa Chen)
+2. Create follow-up appointment for current Pulmonology visit APT004
+3. Select different location: North Clinic vs current Main Campus
+4. Choose provider PROV002 (different from current PROV004)
+5. Select Family Medicine department for follow-up
+6. Book appointment for 2024-06-10 at 14:00
+7. Add special instructions: Follow-up on asthma management","Appointment successfully scheduled at North Clinic
+Provider PROV002 assigned in Family Medicine
+Location change from Main Campus to North Clinic recorded
+Follow-up linked to original appointment APT004
+Calendar updated with new appointment","Patient HMS004: Lisa Chen, Original appointment APT004 at Main Campus Pulmonology, New appointment at North Clinic Family Medicine",patients_test_data.csv + appointments_test_data.csv,High,Functional,Yes,5,Not Started,QA_Tester_04,Uses Lisa Chen's existing appointment for follow-up scenario
+TC006,Financial Operations,Prior Authorization,Automated prior authorization workflows shall streamline approval process for procedures medications and specialized services,Prior Authorization Workflow,Test automated prior authorization request submission and tracking,"1. Access appointment APT003 (HMS003 - Cardiology Consult)
+2. Verify existing prior auth PA123456 for Robert Johnson
+3. Create new prior auth request for Echo procedure
+4. Use patient data: Previous MI, High Cholesterol, chest pain
+5. Submit request to Cigna (patient's insurance CIG55554444)
+6. Track authorization status in system
+7. Link to appointment estimated charges $400.00","Prior auth request submitted successfully for Echo
+Patient HMS003 Robert Johnson data populated correctly
+Cigna insurance CIG55554444 identified as payer
+Prior auth PA123456 shows as active
+New request tracked separately
+Clinical justification includes Previous MI history","Patient HMS003: Robert Johnson, Appointment APT003 Cardiology, Insurance: Cigna CIG55554444, Prior Auth: PA123456, Charges: $400.00",patients_test_data.csv + appointments_test_data.csv,Medium,Workflow,No,6,Not Started,QA_Tester_02,Uses Robert Johnson's actual cardiology appointment and prior auth data
+TC007,Patient Care,Clinical Decision Support,System shall provide real-time clinical alerts for drug interactions allergies duplicate therapies and dosage warnings,Drug Interaction Alerts,Test real-time drug interaction checking during medication prescribing,"1. Access patient HMS003 (Robert Johnson) with allergies: Latex; Iodine
+2. Navigate to prescription module
+3. Current medications: Atorvastatin 20mg; Aspirin 81mg
+4. Attempt to prescribe Iodine contrast for imaging
+5. Verify allergy alert displays immediately
+6. Test prescribing medication that interacts with Atorvastatin
+7. Document override reasoning if needed","Iodine allergy alert displays before prescription completion
+Drug interaction warning shows for Atorvastatin combinations
+Alert includes patient's documented allergies: Latex; Iodine
+Current medication list displays: Atorvastatin 20mg; Aspirin 81mg
+Override requires clinical justification
+Alert history maintained in patient record","Patient HMS003: Robert Johnson, Allergies: Latex; Iodine, Current meds: Atorvastatin 20mg; Aspirin 81mg, History: Previous MI",patients_test_data.csv,Critical,Safety,Yes,4,In Progress,QA_Tester_05,Uses Robert Johnson's actual allergy and medication data from CSV
+TC008,Operations,Quality Assurance,Performance measurement shall track quality indicators patient safety metrics and accreditation requirements,Quality Metrics Dashboard,Test quality indicators tracking and dashboard reporting,"1. Access quality metrics dashboard for date range 2024-05-01 to 2024-05-31
+2. Review appointment data: 20 total appointments from CSV
+3. Calculate no-show rate using APT019 (HMS005 no-show)
+4. Track cancellation rate using APT016 (HMS001 cancelled)
+5. Monitor access metrics using same-day APT020 (walk-in)
+6. Generate quality report including patient satisfaction
+7. Export data for accreditation submission","Dashboard shows 20 appointments in May 2024
+No-show rate: 1/20 = 5% (APT019)
+Cancellation rate: 1/20 = 5% (APT016)
+Same-day access available (APT020 walk-in)
+Quality metrics trend appropriately
+Reports generate in required formats","Appointments: 20 total, 1 no-show (APT019), 1 cancellation (APT016), 1 walk-in (APT020) from date range 2024-05-30 to 2024-06-06",appointments_test_data.csv,Medium,Reporting,Yes,3,Not Started,QA_Tester_06,Uses actual appointment statistics from CSV data
+TC009,Financial Operations,Payment Processing,Payment processing must support various payment methods including online payments phone payments payment plans and point-of-service collections,Multi-Channel Payment Processing,Test various payment methods and processing workflows,"1. Process payment for patient HMS007 (David Wilson) copay $25.00
+2. Test online payment for appointment APT007 total charges $800.00
+3. Set up payment plan for high-cost procedure
+4. Process point-of-service collection for HMS010 (Amanda Anderson) $25.00 copay
+5. Verify payments post to correct patient accounts
+6. Generate payment confirmation receipts
+7. Test failed payment handling scenarios","Online payment processes $800.00 successfully for HMS007
+Payment plan created for procedure charges
+POS payment $25.00 posts to HMS010 account immediately
+Payment confirmations generated automatically
+Patient account balances update correctly
+Payment history shows all transactions","Patient HMS007: David Wilson copay $25.00 charges $800.00 appointment APT007; Patient HMS010: Amanda Anderson copay $25.00",patients_test_data.csv + appointments_test_data.csv,High,Financial,No,7,Not Started,QA_Tester_03,Uses actual patient copay amounts and charges from CSV
+TC010,Operations,Inventory Management,Inventory control systems shall track medical supplies pharmaceuticals and medical devices with real-time stock level monitoring,Medical Supply Inventory Tracking,Test real-time inventory tracking and automated reordering,"1. Track equipment usage from appointments: BP Monitor (APT001), EKG Machine (APT002), Echo Machine (APT003)
+2. Process supply usage for Spirometer (APT004), Glucose Meter (APT005)
+3. Monitor Ultrasound equipment (APT006) usage patterns
+4. Update inventory for Endoscope (APT007) after procedure
+5. Track general supplies for 20 appointments in dataset
+6. Generate equipment utilization reports
+7. Test reorder alerts for high-usage items","Equipment usage tracked for all appointment types
+BP Monitor, EKG, Echo usage properly recorded
+Spirometer and Glucose Meter inventory updated
+Ultrasound and Endoscope maintenance scheduled
+Supply consumption calculated across 20 appointments
+Utilization reports show equipment efficiency","Equipment from appointments: BP Monitor (APT001), EKG Machine (APT002), Echo Machine (APT003), Spirometer (APT004), Glucose Meter (APT005), Ultrasound (APT006), Endoscope (APT007)",appointments_test_data.csv,Medium,Operational,Yes,4,Not Started,QA_Tester_07,Uses actual equipment assignments from appointment data

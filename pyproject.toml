@@ -1,0 +1,56 @@
+[project]
+name = "tau-rag-backend"
+version = "0.1.0"
+description = "TAU RAG Backend with Multi-Provider LLM Support"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # FastAPI and web server
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "python-multipart>=0.0.6",
+    # LangChain and LangGraph
+    "langchain>=0.1.0",
+    "langchain-openai",
+    "langchain-anthropic",
+    "langchain-google-genai",
+    "langchain-community",
+    "langgraph>=0.6.0",
+    "langgraph-sdk>=0.1.74",
+    "langgraph-cli[inmem]>=0.3.5",
+    "langgraph-api>=0.2.109",
+    "langgraph-supervisor>=0.0.29",
+    "langgraph-prebuilt>=0.5.2",
+    # Vector stores and retrieval
+    "chromadb",
+    "langchain-chroma>=0.2.4",
+    "rank-bm25",
+    # Document processing
+    "pypdf2",
+    "python-docx",
+    "openpyxl",
+    "pandas",
+    "numpy",
+    # LLM providers
+    "voyageai",
+    "cohere",
+    # Utilities
+    "python-dotenv",
+    "pydantic>=2.0.0",
+    "sqlalchemy",
+    "aiofiles",
+    "pytest>=8.4.1",
+    "pymongo>=4.13.2",
+    "langchain-mcp-adapters>=0.1.9",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["tau/backend/src"]
+
+[tool.setuptools.package-dir]
+"" = "tau/backend/src"
+

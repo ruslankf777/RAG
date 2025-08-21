@@ -1,0 +1,22 @@
+{
+  "index_creation_date": "2025-06-05T09:06:02.917039",
+  "data_directory": "C:/Users/Admin/Downloads/Demo_Projects/Demo_TA",
+  "persist_directory": "./chroma_db_contextual",
+  "retriever_weights": {
+    "chroma": 0.4,
+    "bm25": 0.3,
+    "parent_document": 0.3
+  },
+  "document_counts": {
+    "requirements_files": 4,
+    "csv_files": 3,
+    "total_estimated_chunks": "~500-800"
+  },
+  "embedding_model": "OpenAI text-embedding-ada-002",
+  "chunk_sizes": {
+    "requirements": 800,
+    "csv_data": 400,
+    "parent_docs": 2000,
+    "child_docs": 300
+  }
+}

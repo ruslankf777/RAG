@@ -1,0 +1,15 @@
+# MongoDB Database Dependencies for TAU RAG System
+
+# Core MongoDB driver
+pymongo>=4.6.0
+
+# For testing and web interface verification
+requests>=2.31.0
+
+# Optional: For advanced MongoDB operations
+# motor>=3.3.0  # Async MongoDB driver
+# pymongo[srv]>=4.6.0  # For MongoDB Atlas connections
+
+# Optional: For data validation and serialization
+# pydantic>=2.0.0
+# bson>=0.5.10 
