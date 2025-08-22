@@ -15,10 +15,11 @@ from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Body, status
 from pydantic import BaseModel, Field
 
-from tau.backend.api.models.integration import Integration, IntegrationType, IntegrationStatus
-from tau.backend.src.services.integration_service import get_integration_service, IntegrationService
+from ..models.integration import Integration, IntegrationType, IntegrationStatus
+from services.integration_service import get_integration_service, IntegrationService
 
-router = APIRouter(prefix="/integrations", tags=["integrations"])
+# Expose under /api/integrations to align with frontend fetch `${API_BASE_URL}/api/integrations`
+router = APIRouter(prefix="/api/integrations", tags=["integrations"])
 
 
 # ----------------------------- Request Models ----------------------------- #

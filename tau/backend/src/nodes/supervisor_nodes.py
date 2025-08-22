@@ -59,7 +59,7 @@ def create_supervisor_subgraph():
 
         # Create LLM using factory
         llm = create_llm(temperature=0)
-        
+        # TODO: check tools and create agents only if tools are available. Fill tools array first and then pass it to supervisor
         # Create all 9 agents with available tools
         req_analysis_agent = create_requirements_analysis_agent(llm, tools)
         test_coverage_agent = create_test_coverage_agent(llm, tools)
@@ -72,7 +72,10 @@ def create_supervisor_subgraph():
         test_generation_agent = create_test_generation_agent(llm, tools)
         
         # Custom agents
-        qase_agent = create_qase_agent(llm, tool_configs)
+        import asyncio
+        # TODO: not async method need to review
+        qase_agent = asyncio.run(create_qase_agent(llm, tool_configs))
+
 
         # Create supervisor with all agents - simplified parameters to avoid compatibility issues
         supervisor = create_supervisor(

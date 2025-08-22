@@ -47,6 +47,10 @@ export interface DatabaseConfig {
   collection_names?: string[]
 }
 
+export interface DatabaseConfigs {
+  configs: Record<string, unknown>;
+}
+
 /**
  * Upload files to FastAPI backend
  */
@@ -154,7 +158,7 @@ export async function testDatabaseConnection(config: DatabaseConfig): Promise<Da
 /**
  * Get available database configurations
  */
-export async function getDatabaseConfigs(): Promise<{ configs: Record<string, any> }> {
+export async function getDatabaseConfigs(): Promise<DatabaseConfigs> {
   const response = await fetch(`${API_BASE_URL}/database/configs`)
   
   if (!response.ok) {
@@ -241,7 +245,7 @@ export interface Document {
   status: 'uploaded' | 'processing' | 'indexed' | 'failed' | 'deleted';
   chunk_count: number;
   vector_count: number;
-  metadata: Record<string, any>;
+  metadata: Metadata;
   created_at: string;
   updated_at: string;
 }
@@ -300,7 +304,7 @@ export async function listDocuments(params?: {
   return response.json();
 }
 
-export async function getDocument(docId: string): Promise<{ success: boolean; data: { document: Document; chunks: any[]; chunk_count: number } }> {
+export async function getDocument(docId: string): Promise<{ success: boolean; data: { document: Document; chunks: Chunk[]; chunk_count: number } }> {
   const response = await fetch(`${API_BASE_URL}/api/documents/${docId}`);
   if (!response.ok) {
     throw new Error(`Failed to get document: ${response.statusText}`);
@@ -330,7 +334,7 @@ export interface VectorDatabaseStatus {
     document_count: number;
   };
   both_available: boolean;
-  config: Record<string, any>;
+  config: Config;
 }
 
 export async function getVectorDatabaseStatus(): Promise<{ success: boolean; data: VectorDatabaseStatus }> {
@@ -358,7 +362,7 @@ export async function removeMultipleDocuments(docIds: string[], hardDelete: bool
     total_requested: number;
     success_count: number;
     failed_count: number;
-    results: any[];
+    results: Result[];
   };
 }> {
   const response = await fetch(`${API_BASE_URL}/api/documents/batch/remove?hard_delete=${hardDelete}`, {
@@ -405,4 +409,58 @@ export async function cleanupDeletedDocuments(olderThanDays: number = 30): Promi
     throw new Error(`Failed to cleanup documents: ${response.statusText}`);
   }
   return response.json();
+}
+
+/**
+ * Fetch integrations from the backend API
+ */
+import type { Integration, IntegrationPayload, IntegrationType, IntegrationStatus } from '@/app/integrations/models/integrationTypes';
+
+export async function fetchIntegrations(): Promise<Integration[]> {
+  const response = await fetch(`${API_BASE_URL}/api/integrations`);
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.detail || `HTTP ${response.status}: ${response.statusText}`);
+  }
+
+  const data: IntegrationPayload[] = await response.json();
+  // Transform API response to match Integration type
+  const integrations: Integration[] = data.map((item) => ({
+    id: item.id || item._id,
+    name: item.name,
+    type: item.type as IntegrationType,
+    connection_string: item.connection_string,
+    config: item.config,
+    active: item.active,
+    status: item.status as IntegrationStatus,
+    created_at: item.created_at,
+    updated_at: item.updated_at,
+    version: item.version,
+  }));
+  
+  return integrations.filter((integration) => integration.type !== 'contextual');
+}
+
+/**
+ * Metadata interface
+ */
+export interface Metadata {
+  [key: string]: string | number | boolean | object | undefined;
+}
+
+export interface Chunk {
+  id: string;
+  content: string;
+  metadata: Metadata;
+}
+
+export interface Config {
+  [key: string]: string | number | boolean | object | undefined;
+}
+
+export interface Result {
+  id: string;
+  status: string;
+  details: Record<string, unknown>;
 }

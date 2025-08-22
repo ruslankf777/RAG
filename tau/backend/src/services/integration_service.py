@@ -26,12 +26,12 @@ from bson import ObjectId
 from pymongo import MongoClient, ReturnDocument
 from pymongo.collection import Collection
 
-from tau.backend.api.models.integration import (
+from api.models.integration import (
 	Integration, IntegrationType, IntegrationStatus
 )
-from tau.backend.api.models.database import DatabaseConfig
-from tau.backend.api.models.mcp_server import MCPServer
-from tau.backend.src.services.config_service import get_config_service
+from api.models.database import DatabaseConfig
+from api.models.mcp_server import MCPServer
+from .config_service import get_config_service
 
 
 class IntegrationService:

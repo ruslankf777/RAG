@@ -1,7 +1,6 @@
-from typing import Any, Dict, Dict, List, Union
+from typing import Any, Dict, List, Union
 
-from fastapi import logger
-from nodes.tool_builder_nodes import recreate_tools_from_configs
+from nodes.tool_builder_nodes import recreate_tools_from_configs_async
 
 from langchain_openai import ChatOpenAI
 from langchain_anthropic import ChatAnthropic
@@ -16,7 +15,7 @@ qase_agent_prompt_with_mcp = """You are a quality assurance assistant conducting
 (test cases, test runs feature, etc.) on the user's input topic using QASE application via Model Context Protocol.
 
 <Task>
-Your job is to use QASE tools to gather information from QASE test management system.
+Your job is to use mcp Server to accessQASE tools to gather information from QASE test management system.
 You can use any of the tools provided to you to find and read update or create test cases in the QASE system that help to resolve the task question.
 You can call these tools in series or in parallel, your solution is conducted in a tool-calling loop.
 </Task>
@@ -71,13 +70,12 @@ allowing you to manage the following entities:
 </Available Tools>
 
 <Instructions>
-Think like a human with access to a QASE application library. Follow these steps:
+Access to a QASE application library. Pull full details for requested item or entity.
+Follow these steps:
 
 1. **Read the question carefully** - What specific information does the user need?
 2. **Explore available test cases, test plans and test runs** - Use list_allowed_directories and list_directory to understand what's available
-3. **Identify relevant records** - Use search_files if needed to find documents matching the topic
-4. **Read strategically** - Start with most relevant files, use read_multiple_files for efficiency
-5. **After reading, pause and assess** - Do I have enough to answer? What's still missing?
+3. **Identify relevant records** - Use available tool to find documents matching the topic
 6. **Stop when you can answer confidently** - Don't keep reading for perfection
 </Instructions>
 
@@ -93,51 +91,19 @@ Think like a human with access to a QASE application library. Follow these steps
 - Your last 2 records reads contained similar information
 </Hard Limits>
 
-<Show Your Thinking>
-After reading records from QASE app, use think_tool to analyze what you found:
-- What key information did I find?
-- What's missing?
-- Do I have enough to answer the question comprehensively?
-- Should I request more data from QASE or provide my answer?
-- Always cite which QASE records you used for your information
-</Show Your Thinking>"""
+"""
 
-@tool(parse_docstring=True)
-def think_tool(reflection: str) -> str:
-    """Tool for strategic reflection on research progress and decision-making.
-
-    Use this tool after each search to analyze results and plan next steps systematically.
-    This creates a deliberate pause in the research workflow for quality decision-making.
-
-    When to use:
-    - After receiving search results: What key information did I find?
-    - Before deciding next steps: Do I have enough to answer comprehensively?
-    - When assessing research gaps: What specific information am I still missing?
-    - Before concluding research: Can I provide a complete answer now?
-
-    Reflection should address:
-    1. Analysis of current findings - What concrete information have I gathered?
-    2. Gap assessment - What crucial information is still missing?
-    3. Quality evaluation - Do I have sufficient evidence/examples for a good answer?
-    4. Strategic decision - Should I continue searching or provide my answer?
-
-    Args:
-        reflection: Your detailed reflection on research progress, findings, gaps, and next steps
-
-    Returns:
-        Confirmation that reflection was recorded for decision-making
-    """
-    return f"Reflection recorded: {reflection}"
-
-def create_qase_agent(llm: Union[ChatOpenAI, ChatAnthropic, ChatGoogleGenerativeAI], tool_configs: List[Dict[str, Any]]):
+async def create_qase_agent(llm: Union[ChatOpenAI, ChatAnthropic, ChatGoogleGenerativeAI], tool_configs: List[Dict[str, Any]]):
     """
     Create a Qase agent with the given LLM and tool configurations.
     """
     mcp_tool_config = [mcp for mcp in tool_configs if mcp.get("type") == "mcp"
                        and mcp.get("active", True)
                        and "qase" in mcp.get("name", "").lower()]
-    logger.info(f"Found:{mcp_tool_config} active QASE tool configurations")
-    tools = recreate_tools_from_configs(mcp_tool_config) + [think_tool]
+    print(f"Found:{mcp_tool_config} active QASE tool configurations")
+    
+    # Get tools using async method to handle MCP tools properly
+    tools = await recreate_tools_from_configs_async(mcp_tool_config)
     qase_agent = create_react_agent(llm, tools,
                                      prompt=qase_agent_prompt_with_mcp,
                                      name="QASE_Agent")

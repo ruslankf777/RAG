@@ -12,6 +12,7 @@ from pathlib import Path
 from pymongo import MongoClient
 from pymongo.errors import ConnectionFailure
 
+
 # Load environment variables from .env file (for API keys only)
 try:
     from dotenv import load_dotenv
@@ -873,6 +874,19 @@ class ConfigService:
             "retriever_config": self.get_retriever_config()
         }
     
+    def get_mcp_integration(self, integration: Dict[str, Any]) -> Dict[str, Any]:
+        """Get MCP integration by converting dictionary into mcp_server model and pulling integration name """
+        mcp_config: Dict[str, Any] = integration.get("config", {})
+        name = integration.get("name", "")
+        return {
+            "name": name,
+            "type": "mcp",
+            "connectionString": "",
+            "tool_description": f"Interact with {name} MCP server for document retrieval. Input is a query or natural language question.",
+            "config": mcp_config
+        }
+    
+
     def get_mongo_integration(self, name: str, connection_string: str) -> Dict[str, Any]:
         """Get MongoDB integration configuration from MongoDB integrations collection or create default."""
         # Try to get from MongoDB integrations collection first
@@ -944,7 +958,10 @@ class ConfigService:
                             integration["name"], 
                             integration.get("connection_string", "")
                         ))
-                
+                    elif integration["type"] == "mcp":
+                        integrations.append(self.get_mcp_integration(integration)
+                        )
+
                 if integrations:
                     print(f"✅ Loaded {len(integrations)} integrations from MongoDB")
                     return integrations

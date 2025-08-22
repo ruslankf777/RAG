@@ -28,6 +28,7 @@ class MCPServer(BaseModel):
     command: str = Field(..., description="Command to start the server")
     args: Optional[list] = Field(default_factory=list, description="Command arguments")
     env: Optional[Dict[str, str]] = Field(default_factory=dict, description="Environment variables")
+    transport: str = Field("http", description="Transport protocol (e.g., stdio, sse', 'websocket', 'streamable_http')")
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
 

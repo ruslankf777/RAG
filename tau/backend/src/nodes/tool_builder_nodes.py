@@ -148,7 +148,11 @@ def create_tool_from_integration(integration: Dict[str, Any]) -> BaseTool:
         elif integration_type == "mongodb":
             return create_mongodb_tool(integration)
         elif integration_type == "mcp":
-            return create_mcp_tool(integration)
+            logger.info(f"Creating MCP tool for integration: {integration_name}")
+            # For MCP tools, we need to handle the async nature differently
+            # Return a placeholder or handle async creation elsewhere
+            logger.warning(f"MCP tool creation requires async handling for: {integration_name}")
+            return None  # Skip MCP tools for now in sync context
         else:
             logger.warning(f"Unknown integration type: {integration_type}")
             return None
@@ -157,15 +161,105 @@ def create_tool_from_integration(integration: Dict[str, Any]) -> BaseTool:
         logger.error(f"Error creating tool for integration {integration.get('name', 'Unknown')}: {e}")
         return None
 
-# Global mcp  client variable - will be initialized lazily
-_client = None
-async def create_mcp_tool(integration: Dict[str, Any]) -> BaseTool:
-    global _client
-    mcp_config = integration.get("config", {})
-    if _client is None:
-        _client = MultiServerMCPClient(mcp_config)
-    tool = await _client.get_tools()
-    return tool
+# Global MCP client variable - will be initialized lazily
+_mcp_client = None
+
+async def create_mcp_tool(integration: Dict[str, Any]) -> List[BaseTool]:
+    """Create MCP tools from integration configuration."""
+    import asyncio
+    global _mcp_client
+    
+    # Convert integration config to MCP client format
+    # The integration config has the server config in 'config' field
+    # MCP client expects: {"server_name": {"command": ..., "args": ..., etc}}
+    server_config = integration.get("config", {})
+    integration_name = integration.get("name", "mcp-server")
+    
+    # Create MCP client config in the expected format
+    mcp_config = {
+        integration_name: server_config
+    }
+    
+    def _create_client_and_get_tools_sync():
+        """Synchronous function to create client and get tools."""
+        global _mcp_client
+        if _mcp_client is None:
+            _mcp_client = MultiServerMCPClient(mcp_config)
+        # Since get_tools() might also have blocking calls, we need to handle this carefully
+        # For now, return the client to be used in async context
+        return _mcp_client
+    
+    # Run the entire MCP client creation in a separate thread to avoid all blocking calls
+    try:
+        # TODO: check if await should be here
+        client = await asyncio.to_thread(_create_client_and_get_tools_sync)
+        # Now call get_tools() which should be async
+        # TODO: check if await should be here
+        tools = await client.get_tools()
+        return tools
+    except Exception as e:
+        logger.error(f"Error in MCP tool creation: {e}")
+        return []
+
+
+async def recreate_tools_from_configs_async(configs: List[Dict[str, Any]] = None) -> List[BaseTool]:
+    """
+    Async version of recreate_tools_from_configs for handling MCP tools.
+    
+    Args:
+        configs: List of integration configurations. If None, uses current config.
+    
+    Returns:
+        List of configured tools
+    """
+    try:
+        if configs is None:
+            config_service = get_config_service()
+            configs = config_service.get_all_integrations()
+        
+        tools = []
+        for integration in configs:
+            if integration.get("active", True):
+                integration_type = integration.get("type")
+                integration_name = integration.get("name", "Unknown")
+                
+                try:
+                    if integration_type == "contextual":
+                        tool_result = create_contextual_tool(integration)
+                    elif integration_type == "sql":
+                        tool_result = create_sql_tool(integration)
+                    elif integration_type == "mongodb":
+                        tool_result = create_mongodb_tool(integration)
+                    elif integration_type == "mcp":
+                        logger.info(f"Creating MCP tool for integration: {integration_name}")
+                        tool_result = await create_mcp_tool(integration)
+                    else:
+                        logger.warning(f"Unknown integration type: {integration_type}")
+                        tool_result = None
+                    
+                    if tool_result:
+                        # Handle case where tool creation returns a list
+                        if isinstance(tool_result, list):
+                            # Filter out any invalid items from the list
+                            valid_tools = [tool for tool in tool_result if tool is not None and hasattr(tool, 'name')]
+                            tools.extend(valid_tools)
+                        else:
+                            # Validate single tool
+                            if tool_result is not None and hasattr(tool_result, 'name'):
+                                tools.append(tool_result)
+                            else:
+                                logger.warning(f"Invalid tool returned for integration {integration_name}")
+                                
+                except Exception as e:
+                    logger.error(f"Error creating tool for integration {integration_name}: {e}")
+        
+        logger.info(f"Created {len(tools)} valid tools from configuration")
+        return tools
+        
+    except Exception as e:
+        logger.error(f"Error recreating tools from configs: {e}")
+        return []
+
 
 def create_contextual_tool(integration: Dict[str, Any]) -> BaseTool:
     """Create a contextual RAG tool."""

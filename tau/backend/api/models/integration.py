@@ -3,8 +3,8 @@ from typing import Dict, Any, Optional, Union
 from datetime import datetime
 from enum import Enum
 
-from tau.backend.api.models.database import DatabaseConfig
-from tau.backend.api.models.mcp_server import MCPServer
+from .database import DatabaseConfig
+from .mcp_server import MCPServer
 
 class IntegrationType(str, Enum):
     CONTEXTUAL = "contextual"

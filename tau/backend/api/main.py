@@ -6,7 +6,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .routes import indexing_router, database_router, document_management_router
+from .routes import (
+    indexing_router,
+    database_router,
+    document_management_router,
+    integrations_router,
+)
 
 # Create FastAPI app
 app = FastAPI(
@@ -33,6 +38,7 @@ app.add_middleware(
 app.include_router(indexing_router)
 app.include_router(database_router)
 app.include_router(document_management_router)
+app.include_router(integrations_router)
 
 # Health check
 @app.get("/health")
@@ -50,7 +56,9 @@ async def root():
         "health": "/health",
         "endpoints": {
             "indexing": "/indexing",
-            "database": "/database"
+            "database": "/database",
+            "integrations": "/api/integrations",
+            "documents": "/api/documents"
         }
     }
 
